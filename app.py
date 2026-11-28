@@ -41,12 +41,12 @@ date_prevue = dernier["date"].iloc[0] + pd.Timedelta(days=1)
 
 col1, col2, col3 = st.columns(3)
 col1.metric(f"Prévision pour le {date_prevue:%d/%m/%Y}", f"{prevision:.1f} °C")
-col2.metric("Température max moyenne", f"{filtre['temp_max'].mean():.1f} °C")
+col2.metric("Température max moyenne", f"{filtre['temp_max'].mean():.1f} °C" )
 col3.metric("Erreur moyenne du modèle", f"{paquet['erreur']:.2f} °C")
 st.caption(f"Modèle : {paquet['nom']}. Source des données : Open-Meteo.com")
 
 st.subheader(f"Températures à {ville} (°C)")
-st.line_chart(filtre.set_index("date")[["temp_max", "temp_min"]])
+st.line_chart(filtre.set_index("date")[["temp_max", "temp_min"]], color=["red", "blue"])
 
 st.subheader("Pluie par mois (mm)")
 pluie = filtre.set_index("date")["pluie_mm"].resample("MS").sum()
