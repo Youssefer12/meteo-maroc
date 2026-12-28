@@ -1,23 +1,19 @@
 # Python
 __pycache__/
 *.py[cod]
+*.pyo
 .venv/
 venv/
-.ipynb_checkpoints/
+env/
 
-# Node
+# Node / Frontend
 node_modules/
-dist/
+frontend/dist/
+.vite/
 
-# Environment
+# Environnement & IDE
 .env
-.env.*
-!.env.example
-
-# IDE
 .vscode/
 .idea/
-
-# OS
 .DS_Store
 Thumbs.db
