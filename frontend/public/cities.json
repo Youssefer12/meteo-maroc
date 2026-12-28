@@ -1,0 +1,74 @@
+[
+  {
+    "id": "casablanca",
+    "name": "Casablanca",
+    "dataset_id": "Casablanca",
+    "lat": 33.5731,
+    "lon": -7.5898,
+    "image": "https://images.unsplash.com/photo-1577147443647-81856d5151af?auto=format&fit=crop&w=800&q=80",
+    "supported": true
+  },
+  {
+    "id": "rabat",
+    "name": "Rabat",
+    "dataset_id": "Rabat",
+    "lat": 34.0209,
+    "lon": -6.8416,
+    "image": "https://images.unsplash.com/photo-1569383746724-6f1b882b8f46?auto=format&fit=crop&w=800&q=80",
+    "supported": true
+  },
+  {
+    "id": "marrakech",
+    "name": "Marrakech",
+    "dataset_id": "Marrakech",
+    "lat": 31.6295,
+    "lon": -7.9811,
+    "image": "https://images.unsplash.com/photo-1597212618440-806262de4f6b?auto=format&fit=crop&w=800&q=80",
+    "supported": true
+  },
+  {
+    "id": "fes",
+    "name": "Fès",
+    "dataset_id": "Fes",
+    "lat": 34.0181,
+    "lon": -5.0078,
+    "image": "https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=800&q=80",
+    "supported": true
+  },
+  {
+    "id": "tanger",
+    "name": "Tanger",
+    "dataset_id": "Tanger",
+    "lat": 35.7595,
+    "lon": -5.8340,
+    "image": "https://images.unsplash.com/photo-1553522991-71439aa72771?auto=format&fit=crop&w=800&q=80",
+    "supported": true
+  },
+  {
+    "id": "agadir",
+    "name": "Agadir",
+    "dataset_id": "Agadir",
+    "lat": 30.4278,
+    "lon": -9.5981,
+    "image": "https://images.unsplash.com/photo-1590073242678-70ee3fc28e8e?auto=format&fit=crop&w=800&q=80",
+    "supported": true
+  },
+  {
+    "id": "el-jadida",
+    "name": "El Jadida",
+    "dataset_id": "El Jadida",
+    "lat": 33.2316,
+    "lon": -8.5007,
+    "image": "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80",
+    "supported": true
+  },
+  {
+    "id": "sidi-bennour",
+    "name": "Sidi Bennour",
+    "dataset_id": "Sidi Bennour",
+    "lat": 32.6524,
+    "lon": -8.4277,
+    "image": "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80",
+    "supported": true
+  }
+]

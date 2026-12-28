@@ -1,0 +1,7 @@
+{
+  "best_model": "Lasso Regression",
+  "mae": 1.605,
+  "rmse": 2.207,
+  "r2": 0.892,
+  "mape": 6.89
+}

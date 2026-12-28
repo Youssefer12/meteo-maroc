@@ -1,0 +1,1035 @@
+{
+  "meilleur_modele": "SVR",
+  "analyse_donnees": {
+    "manquantes": {
+      "ville": 0,
+      "date": 0,
+      "temp_max": 0,
+      "temp_min": 0,
+      "pluie_mm": 0
+    },
+    "aberrantes_extremes": {
+      "temp_max": 0,
+      "temp_min": 0,
+      "pluie_mm": 3282
+    }
+  },
+  "comparaison_modeles": [
+    {
+      "nom": "SVR",
+      "mae": 1.592,
+      "rmse": 2.227,
+      "r2": 0.8901,
+      "temps_s": 9.51,
+      "rang": 1
+    },
+    {
+      "nom": "Linear Regression",
+      "mae": 1.606,
+      "rmse": 2.205,
+      "r2": 0.8923,
+      "temps_s": 0.07,
+      "rang": 2
+    },
+    {
+      "nom": "Ridge Regression",
+      "mae": 1.606,
+      "rmse": 2.205,
+      "r2": 0.8923,
+      "temps_s": 0.02,
+      "rang": 3
+    },
+    {
+      "nom": "Lasso Regression",
+      "mae": 1.607,
+      "rmse": 2.21,
+      "r2": 0.8918,
+      "temps_s": 0.1,
+      "rang": 4
+    },
+    {
+      "nom": "Extra Trees",
+      "mae": 1.61,
+      "rmse": 2.212,
+      "r2": 0.8916,
+      "temps_s": 1.09,
+      "rang": 5
+    },
+    {
+      "nom": "Gradient Boosting",
+      "mae": 1.612,
+      "rmse": 2.208,
+      "r2": 0.8919,
+      "temps_s": 6.65,
+      "rang": 6
+    },
+    {
+      "nom": "HistGradientBoosting",
+      "mae": 1.634,
+      "rmse": 2.243,
+      "r2": 0.8885,
+      "temps_s": 0.77,
+      "rang": 7
+    },
+    {
+      "nom": "Random Forest",
+      "mae": 1.638,
+      "rmse": 2.247,
+      "r2": 0.8881,
+      "temps_s": 2.87,
+      "rang": 8
+    },
+    {
+      "nom": "KNN Regressor",
+      "mae": 1.798,
+      "rmse": 2.424,
+      "r2": 0.8698,
+      "temps_s": 0.01,
+      "rang": 9
+    },
+    {
+      "nom": "Decision Tree",
+      "mae": 1.806,
+      "rmse": 2.474,
+      "r2": 0.8644,
+      "temps_s": 0.1,
+      "rang": 10
+    }
+  ],
+  "correlation": {
+    "colonnes": [
+      "temp_max",
+      "temp_min",
+      "pluie_mm",
+      "amplitude",
+      "temp_hier",
+      "temp_moy_7j",
+      "mois",
+      "temp_demain"
+    ],
+    "matrice": [
+      [
+        1.0,
+        0.738,
+        -0.27,
+        0.648,
+        0.931,
+        0.91,
+        0.259,
+        0.931
+      ],
+      [
+        0.738,
+        1.0,
+        -0.143,
+        -0.036,
+        0.756,
+        0.749,
+        0.32,
+        0.699
+      ],
+      [
+        -0.27,
+        -0.143,
+        1.0,
+        -0.238,
+        -0.209,
+        -0.217,
+        -0.082,
+        -0.269
+      ],
+      [
+        0.648,
+        -0.036,
+        -0.238,
+        1.0,
+        0.525,
+        0.503,
+        0.022,
+        0.59
+      ],
+      [
+        0.931,
+        0.756,
+        -0.209,
+        0.525,
+        1.0,
+        0.935,
+        0.265,
+        0.863
+      ],
+      [
+        0.91,
+        0.749,
+        -0.217,
+        0.503,
+        0.935,
+        1.0,
+        0.303,
+        0.874
+      ],
+      [
+        0.259,
+        0.32,
+        -0.082,
+        0.022,
+        0.265,
+        0.303,
+        1.0,
+        0.253
+      ],
+      [
+        0.931,
+        0.699,
+        -0.269,
+        0.59,
+        0.863,
+        0.874,
+        0.253,
+        1.0
+      ]
+    ]
+  },
+  "predictions_vs_reel": [
+    {
+      "date": "2026-12-10",
+      "ville": "El Jadida",
+      "reel": 19.0,
+      "prediction": 18.99,
+      "erreur": -0.01
+    },
+    {
+      "date": "2026-12-10",
+      "ville": "Tanger",
+      "reel": 17.3,
+      "prediction": 17.92,
+      "erreur": 0.62
+    },
+    {
+      "date": "2026-12-10",
+      "ville": "Rabat",
+      "reel": 18.6,
+      "prediction": 19.22,
+      "erreur": 0.62
+    },
+    {
+      "date": "2026-12-10",
+      "ville": "Casablanca",
+      "reel": 19.3,
+      "prediction": 19.29,
+      "erreur": -0.01
+    },
+    {
+      "date": "2026-12-10",
+      "ville": "Marrakech",
+      "reel": 20.3,
+      "prediction": 20.37,
+      "erreur": 0.07
+    },
+    {
+      "date": "2026-12-10",
+      "ville": "Fes",
+      "reel": 17.7,
+      "prediction": 17.53,
+      "erreur": -0.17
+    },
+    {
+      "date": "2026-12-10",
+      "ville": "Sidi Bennour",
+      "reel": 19.8,
+      "prediction": 19.82,
+      "erreur": 0.02
+    },
+    {
+      "date": "2026-12-10",
+      "ville": "Agadir",
+      "reel": 21.1,
+      "prediction": 22.3,
+      "erreur": 1.2
+    },
+    {
+      "date": "2026-12-11",
+      "ville": "Rabat",
+      "reel": 18.8,
+      "prediction": 19.08,
+      "erreur": 0.28
+    },
+    {
+      "date": "2026-12-11",
+      "ville": "Sidi Bennour",
+      "reel": 18.9,
+      "prediction": 20.08,
+      "erreur": 1.18
+    },
+    {
+      "date": "2026-12-11",
+      "ville": "Marrakech",
+      "reel": 19.4,
+      "prediction": 21.01,
+      "erreur": 1.61
+    },
+    {
+      "date": "2026-12-11",
+      "ville": "El Jadida",
+      "reel": 18.9,
+      "prediction": 19.07,
+      "erreur": 0.17
+    },
+    {
+      "date": "2026-12-11",
+      "ville": "Fes",
+      "reel": 16.7,
+      "prediction": 17.98,
+      "erreur": 1.28
+    },
+    {
+      "date": "2026-12-11",
+      "ville": "Agadir",
+      "reel": 19.4,
+      "prediction": 21.64,
+      "erreur": 2.24
+    },
+    {
+      "date": "2026-12-11",
+      "ville": "Casablanca",
+      "reel": 18.9,
+      "prediction": 19.41,
+      "erreur": 0.51
+    },
+    {
+      "date": "2026-12-11",
+      "ville": "Tanger",
+      "reel": 17.4,
+      "prediction": 17.41,
+      "erreur": 0.01
+    },
+    {
+      "date": "2026-12-12",
+      "ville": "Agadir",
+      "reel": 17.8,
+      "prediction": 20.66,
+      "erreur": 2.86
+    },
+    {
+      "date": "2026-12-12",
+      "ville": "Sidi Bennour",
+      "reel": 19.2,
+      "prediction": 19.27,
+      "erreur": 0.07
+    },
+    {
+      "date": "2026-12-12",
+      "ville": "Fes",
+      "reel": 16.6,
+      "prediction": 17.31,
+      "erreur": 0.71
+    },
+    {
+      "date": "2026-12-12",
+      "ville": "Marrakech",
+      "reel": 18.3,
+      "prediction": 20.08,
+      "erreur": 1.78
+    },
+    {
+      "date": "2026-12-12",
+      "ville": "Tanger",
+      "reel": 17.3,
+      "prediction": 17.62,
+      "erreur": 0.32
+    },
+    {
+      "date": "2026-12-12",
+      "ville": "Casablanca",
+      "reel": 19.0,
+      "prediction": 19.09,
+      "erreur": 0.09
+    },
+    {
+      "date": "2026-12-12",
+      "ville": "El Jadida",
+      "reel": 18.9,
+      "prediction": 19.07,
+      "erreur": 0.17
+    },
+    {
+      "date": "2026-12-12",
+      "ville": "Rabat",
+      "reel": 19.1,
+      "prediction": 19.35,
+      "erreur": 0.25
+    },
+    {
+      "date": "2026-12-13",
+      "ville": "Sidi Bennour",
+      "reel": 20.4,
+      "prediction": 20.02,
+      "erreur": -0.38
+    },
+    {
+      "date": "2026-12-13",
+      "ville": "Marrakech",
+      "reel": 19.9,
+      "prediction": 19.17,
+      "erreur": -0.73
+    },
+    {
+      "date": "2026-12-13",
+      "ville": "El Jadida",
+      "reel": 18.5,
+      "prediction": 19.19,
+      "erreur": 0.69
+    },
+    {
+      "date": "2026-12-13",
+      "ville": "Rabat",
+      "reel": 18.2,
+      "prediction": 19.49,
+      "erreur": 1.29
+    },
+    {
+      "date": "2026-12-13",
+      "ville": "Agadir",
+      "reel": 19.2,
+      "prediction": 19.42,
+      "erreur": 0.22
+    },
+    {
+      "date": "2026-12-13",
+      "ville": "Casablanca",
+      "reel": 18.3,
+      "prediction": 19.26,
+      "erreur": 0.96
+    },
+    {
+      "date": "2026-12-13",
+      "ville": "Fes",
+      "reel": 17.8,
+      "prediction": 17.21,
+      "erreur": -0.59
+    },
+    {
+      "date": "2026-12-13",
+      "ville": "Tanger",
+      "reel": 18.3,
+      "prediction": 17.47,
+      "erreur": -0.83
+    },
+    {
+      "date": "2026-12-14",
+      "ville": "Sidi Bennour",
+      "reel": 23.4,
+      "prediction": 21.22,
+      "erreur": -2.18
+    },
+    {
+      "date": "2026-12-14",
+      "ville": "El Jadida",
+      "reel": 20.4,
+      "prediction": 18.81,
+      "erreur": -1.59
+    },
+    {
+      "date": "2026-12-14",
+      "ville": "Rabat",
+      "reel": 20.1,
+      "prediction": 18.88,
+      "erreur": -1.22
+    },
+    {
+      "date": "2026-12-14",
+      "ville": "Tanger",
+      "reel": 18.6,
+      "prediction": 18.27,
+      "erreur": -0.33
+    },
+    {
+      "date": "2026-12-14",
+      "ville": "Casablanca",
+      "reel": 20.7,
+      "prediction": 18.83,
+      "erreur": -1.87
+    },
+    {
+      "date": "2026-12-14",
+      "ville": "Agadir",
+      "reel": 22.2,
+      "prediction": 21.19,
+      "erreur": -1.01
+    },
+    {
+      "date": "2026-12-14",
+      "ville": "Marrakech",
+      "reel": 22.4,
+      "prediction": 20.95,
+      "erreur": -1.45
+    },
+    {
+      "date": "2026-12-14",
+      "ville": "Fes",
+      "reel": 19.7,
+      "prediction": 18.22,
+      "erreur": -1.48
+    },
+    {
+      "date": "2026-12-15",
+      "ville": "Tanger",
+      "reel": 18.9,
+      "prediction": 18.4,
+      "erreur": -0.5
+    },
+    {
+      "date": "2026-12-15",
+      "ville": "Rabat",
+      "reel": 21.6,
+      "prediction": 20.14,
+      "erreur": -1.46
+    },
+    {
+      "date": "2026-12-15",
+      "ville": "Casablanca",
+      "reel": 22.5,
+      "prediction": 20.53,
+      "erreur": -1.97
+    },
+    {
+      "date": "2026-12-15",
+      "ville": "El Jadida",
+      "reel": 20.6,
+      "prediction": 20.29,
+      "erreur": -0.31
+    },
+    {
+      "date": "2026-12-15",
+      "ville": "Agadir",
+      "reel": 21.3,
+      "prediction": 23.34,
+      "erreur": 2.04
+    },
+    {
+      "date": "2026-12-15",
+      "ville": "Marrakech",
+      "reel": 23.1,
+      "prediction": 23.34,
+      "erreur": 0.24
+    },
+    {
+      "date": "2026-12-15",
+      "ville": "Sidi Bennour",
+      "reel": 24.1,
+      "prediction": 24.12,
+      "erreur": 0.02
+    },
+    {
+      "date": "2026-12-15",
+      "ville": "Fes",
+      "reel": 20.7,
+      "prediction": 19.62,
+      "erreur": -1.08
+    },
+    {
+      "date": "2026-12-16",
+      "ville": "Tanger",
+      "reel": 16.4,
+      "prediction": 18.38,
+      "erreur": 1.98
+    },
+    {
+      "date": "2026-12-16",
+      "ville": "Rabat",
+      "reel": 18.3,
+      "prediction": 21.24,
+      "erreur": 2.94
+    },
+    {
+      "date": "2026-12-16",
+      "ville": "Marrakech",
+      "reel": 18.6,
+      "prediction": 23.55,
+      "erreur": 4.95
+    },
+    {
+      "date": "2026-12-16",
+      "ville": "El Jadida",
+      "reel": 18.6,
+      "prediction": 20.36,
+      "erreur": 1.76
+    },
+    {
+      "date": "2026-12-16",
+      "ville": "Casablanca",
+      "reel": 19.0,
+      "prediction": 21.79,
+      "erreur": 2.79
+    },
+    {
+      "date": "2026-12-16",
+      "ville": "Sidi Bennour",
+      "reel": 18.1,
+      "prediction": 23.98,
+      "erreur": 5.88
+    },
+    {
+      "date": "2026-12-16",
+      "ville": "Fes",
+      "reel": 12.9,
+      "prediction": 20.29,
+      "erreur": 7.39
+    },
+    {
+      "date": "2026-12-16",
+      "ville": "Agadir",
+      "reel": 19.6,
+      "prediction": 22.35,
+      "erreur": 2.75
+    },
+    {
+      "date": "2026-12-17",
+      "ville": "Sidi Bennour",
+      "reel": 18.7,
+      "prediction": 17.81,
+      "erreur": -0.89
+    },
+    {
+      "date": "2026-12-17",
+      "ville": "Tanger",
+      "reel": 17.4,
+      "prediction": 16.26,
+      "erreur": -1.14
+    },
+    {
+      "date": "2026-12-17",
+      "ville": "El Jadida",
+      "reel": 18.8,
+      "prediction": 18.67,
+      "erreur": -0.13
+    },
+    {
+      "date": "2026-12-17",
+      "ville": "Marrakech",
+      "reel": 16.6,
+      "prediction": 18.23,
+      "erreur": 1.63
+    },
+    {
+      "date": "2026-12-17",
+      "ville": "Casablanca",
+      "reel": 19.2,
+      "prediction": 18.42,
+      "erreur": -0.78
+    },
+    {
+      "date": "2026-12-17",
+      "ville": "Agadir",
+      "reel": 19.1,
+      "prediction": 20.86,
+      "erreur": 1.76
+    },
+    {
+      "date": "2026-12-17",
+      "ville": "Rabat",
+      "reel": 18.7,
+      "prediction": 18.08,
+      "erreur": -0.62
+    },
+    {
+      "date": "2026-12-17",
+      "ville": "Fes",
+      "reel": 17.9,
+      "prediction": 16.05,
+      "erreur": -1.85
+    },
+    {
+      "date": "2026-12-18",
+      "ville": "El Jadida",
+      "reel": 18.8,
+      "prediction": 18.69,
+      "erreur": -0.11
+    },
+    {
+      "date": "2026-12-18",
+      "ville": "Marrakech",
+      "reel": 20.0,
+      "prediction": 17.57,
+      "erreur": -2.43
+    },
+    {
+      "date": "2026-12-18",
+      "ville": "Sidi Bennour",
+      "reel": 20.0,
+      "prediction": 19.15,
+      "erreur": -0.85
+    },
+    {
+      "date": "2026-12-18",
+      "ville": "Fes",
+      "reel": 18.2,
+      "prediction": 19.02,
+      "erreur": 0.82
+    },
+    {
+      "date": "2026-12-18",
+      "ville": "Rabat",
+      "reel": 20.1,
+      "prediction": 18.79,
+      "erreur": -1.31
+    },
+    {
+      "date": "2026-12-18",
+      "ville": "Agadir",
+      "reel": 20.1,
+      "prediction": 19.83,
+      "erreur": -0.27
+    },
+    {
+      "date": "2026-12-18",
+      "ville": "Tanger",
+      "reel": 18.1,
+      "prediction": 17.26,
+      "erreur": -0.84
+    },
+    {
+      "date": "2026-12-18",
+      "ville": "Casablanca",
+      "reel": 20.4,
+      "prediction": 19.06,
+      "erreur": -1.34
+    },
+    {
+      "date": "2026-12-19",
+      "ville": "Tanger",
+      "reel": 16.0,
+      "prediction": 18.01,
+      "erreur": 2.01
+    },
+    {
+      "date": "2026-12-19",
+      "ville": "Marrakech",
+      "reel": 16.6,
+      "prediction": 21.24,
+      "erreur": 4.64
+    },
+    {
+      "date": "2026-12-19",
+      "ville": "Rabat",
+      "reel": 17.3,
+      "prediction": 19.64,
+      "erreur": 2.34
+    },
+    {
+      "date": "2026-12-19",
+      "ville": "Agadir",
+      "reel": 21.8,
+      "prediction": 20.3,
+      "erreur": -1.5
+    },
+    {
+      "date": "2026-12-19",
+      "ville": "El Jadida",
+      "reel": 18.8,
+      "prediction": 18.94,
+      "erreur": 0.14
+    },
+    {
+      "date": "2026-12-19",
+      "ville": "Fes",
+      "reel": 15.0,
+      "prediction": 18.91,
+      "erreur": 3.91
+    },
+    {
+      "date": "2026-12-19",
+      "ville": "Sidi Bennour",
+      "reel": 18.3,
+      "prediction": 22.03,
+      "erreur": 3.73
+    },
+    {
+      "date": "2026-12-19",
+      "ville": "Casablanca",
+      "reel": 18.3,
+      "prediction": 20.12,
+      "erreur": 1.82
+    },
+    {
+      "date": "2026-12-20",
+      "ville": "Casablanca",
+      "reel": 17.5,
+      "prediction": 18.56,
+      "erreur": 1.06
+    },
+    {
+      "date": "2026-12-20",
+      "ville": "Agadir",
+      "reel": 19.1,
+      "prediction": 21.93,
+      "erreur": 2.83
+    },
+    {
+      "date": "2026-12-20",
+      "ville": "El Jadida",
+      "reel": 17.6,
+      "prediction": 19.07,
+      "erreur": 1.47
+    },
+    {
+      "date": "2026-12-20",
+      "ville": "Fes",
+      "reel": 14.3,
+      "prediction": 17.18,
+      "erreur": 2.88
+    },
+    {
+      "date": "2026-12-20",
+      "ville": "Marrakech",
+      "reel": 17.0,
+      "prediction": 18.62,
+      "erreur": 1.62
+    },
+    {
+      "date": "2026-12-20",
+      "ville": "Sidi Bennour",
+      "reel": 17.6,
+      "prediction": 19.7,
+      "erreur": 2.1
+    },
+    {
+      "date": "2026-12-20",
+      "ville": "Rabat",
+      "reel": 17.2,
+      "prediction": 17.79,
+      "erreur": 0.59
+    },
+    {
+      "date": "2026-12-20",
+      "ville": "Tanger",
+      "reel": 15.3,
+      "prediction": 16.43,
+      "erreur": 1.13
+    },
+    {
+      "date": "2026-12-21",
+      "ville": "Agadir",
+      "reel": 18.2,
+      "prediction": 18.79,
+      "erreur": 0.59
+    },
+    {
+      "date": "2026-12-21",
+      "ville": "El Jadida",
+      "reel": 17.8,
+      "prediction": 18.16,
+      "erreur": 0.36
+    },
+    {
+      "date": "2026-12-21",
+      "ville": "Fes",
+      "reel": 16.0,
+      "prediction": 16.59,
+      "erreur": 0.59
+    },
+    {
+      "date": "2026-12-21",
+      "ville": "Rabat",
+      "reel": 17.8,
+      "prediction": 17.95,
+      "erreur": 0.15
+    },
+    {
+      "date": "2026-12-21",
+      "ville": "Sidi Bennour",
+      "reel": 18.4,
+      "prediction": 18.93,
+      "erreur": 0.53
+    },
+    {
+      "date": "2026-12-21",
+      "ville": "Tanger",
+      "reel": 18.0,
+      "prediction": 16.32,
+      "erreur": -1.68
+    },
+    {
+      "date": "2026-12-21",
+      "ville": "Casablanca",
+      "reel": 18.7,
+      "prediction": 18.27,
+      "erreur": -0.43
+    },
+    {
+      "date": "2026-12-21",
+      "ville": "Marrakech",
+      "reel": 17.8,
+      "prediction": 18.61,
+      "erreur": 0.81
+    },
+    {
+      "date": "2026-12-22",
+      "ville": "Rabat",
+      "reel": 18.5,
+      "prediction": 18.26,
+      "erreur": -0.24
+    },
+    {
+      "date": "2026-12-22",
+      "ville": "Tanger",
+      "reel": 18.2,
+      "prediction": 18.16,
+      "erreur": -0.04
+    },
+    {
+      "date": "2026-12-22",
+      "ville": "Marrakech",
+      "reel": 20.8,
+      "prediction": 19.27,
+      "erreur": -1.53
+    },
+    {
+      "date": "2026-12-22",
+      "ville": "Agadir",
+      "reel": 18.4,
+      "prediction": 18.9,
+      "erreur": 0.5
+    },
+    {
+      "date": "2026-12-22",
+      "ville": "Sidi Bennour",
+      "reel": 19.9,
+      "prediction": 19.73,
+      "erreur": -0.17
+    },
+    {
+      "date": "2026-12-22",
+      "ville": "Fes",
+      "reel": 16.3,
+      "prediction": 17.28,
+      "erreur": 0.98
+    },
+    {
+      "date": "2026-12-22",
+      "ville": "El Jadida",
+      "reel": 18.4,
+      "prediction": 18.1,
+      "erreur": -0.3
+    },
+    {
+      "date": "2026-12-22",
+      "ville": "Casablanca",
+      "reel": 18.6,
+      "prediction": 18.99,
+      "erreur": 0.39
+    },
+    {
+      "date": "2026-12-23",
+      "ville": "Rabat",
+      "reel": 20.0,
+      "prediction": 18.55,
+      "erreur": -1.45
+    },
+    {
+      "date": "2026-12-23",
+      "ville": "El Jadida",
+      "reel": 16.8,
+      "prediction": 18.59,
+      "erreur": 1.79
+    },
+    {
+      "date": "2026-12-23",
+      "ville": "Marrakech",
+      "reel": 21.8,
+      "prediction": 21.75,
+      "erreur": -0.05
+    },
+    {
+      "date": "2026-12-23",
+      "ville": "Casablanca",
+      "reel": 18.9,
+      "prediction": 18.61,
+      "erreur": -0.29
+    },
+    {
+      "date": "2026-12-23",
+      "ville": "Tanger",
+      "reel": 16.7,
+      "prediction": 17.72,
+      "erreur": 1.02
+    },
+    {
+      "date": "2026-12-23",
+      "ville": "Fes",
+      "reel": 16.0,
+      "prediction": 17.44,
+      "erreur": 1.44
+    },
+    {
+      "date": "2026-12-23",
+      "ville": "Agadir",
+      "reel": 24.6,
+      "prediction": 19.38,
+      "erreur": -5.22
+    },
+    {
+      "date": "2026-12-23",
+      "ville": "Sidi Bennour",
+      "reel": 19.4,
+      "prediction": 21.21,
+      "erreur": 1.81
+    },
+    {
+      "date": "2026-12-24",
+      "ville": "Fes",
+      "reel": 17.6,
+      "prediction": 16.93,
+      "erreur": -0.67
+    },
+    {
+      "date": "2026-12-24",
+      "ville": "Rabat",
+      "reel": 19.4,
+      "prediction": 20.12,
+      "erreur": 0.72
+    },
+    {
+      "date": "2026-12-24",
+      "ville": "Marrakech",
+      "reel": 20.7,
+      "prediction": 22.6,
+      "erreur": 1.9
+    },
+    {
+      "date": "2026-12-24",
+      "ville": "El Jadida",
+      "reel": 19.3,
+      "prediction": 17.65,
+      "erreur": -1.65
+    },
+    {
+      "date": "2026-12-24",
+      "ville": "Casablanca",
+      "reel": 20.7,
+      "prediction": 19.14,
+      "erreur": -1.56
+    },
+    {
+      "date": "2026-12-24",
+      "ville": "Agadir",
+      "reel": 23.6,
+      "prediction": 24.37,
+      "erreur": 0.77
+    },
+    {
+      "date": "2026-12-24",
+      "ville": "Sidi Bennour",
+      "reel": 20.9,
+      "prediction": 20.39,
+      "erreur": -0.51
+    },
+    {
+      "date": "2026-12-24",
+      "ville": "Tanger",
+      "reel": 18.0,
+      "prediction": 17.13,
+      "erreur": -0.87
+    }
+  ]
+}
