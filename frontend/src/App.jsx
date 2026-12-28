@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useState } from "react";
 import {
   Bar,
@@ -12,7 +13,12 @@ import {
   YAxis,
 } from "recharts";
 
-const API_URL = "http://localhost:8000/api";
+// URL du backend : Render en production ou localhost en développement
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:8000"
+).replace(/\/+$/, "");
+
+const API_URL = `${API_BASE_URL}/api`;
 
 const CITY_PHOTOS = {
   Casablanca:
@@ -33,7 +39,14 @@ const CITY_PHOTOS = {
     "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80",
 };
 
-const COMPARE_COLORS = ["#38bdf8", "#fb923c", "#4ade80", "#f472b6", "#a78bfa", "#facc15"];
+const COMPARE_COLORS = [
+  "#38bdf8",
+  "#fb923c",
+  "#4ade80",
+  "#f472b6",
+  "#a78bfa",
+  "#facc15",
+];
 
 function getWeatherDesc(pluie, tempMax) {
   if (pluie > 2) return "🌧️ Pluvieux";
@@ -55,23 +68,38 @@ function decodeWmoCode(code) {
 
 function getAtmosphereClass(sunriseIso, sunsetIso) {
   if (!sunriseIso || !sunsetIso) return "atmo-night";
+
   const now = Date.now();
   const sr = new Date(sunriseIso).getTime();
   const ss = new Date(sunsetIso).getTime();
   const min = 60 * 1000;
-  if (now >= sr - 30 * min && now <= sr + 45 * min) return "atmo-sunrise";
-  if (now > sr + 45 * min && now < (sr + ss) / 2) return "atmo-morning";
-  if (now >= (sr + ss) / 2 && now < ss - 45 * min) return "atmo-afternoon";
-  if (now >= ss - 45 * min && now <= ss + 30 * min) return "atmo-sunset";
-  if (now > ss + 30 * min && now <= ss + 90 * min) return "atmo-evening";
+
+  if (now >= sr - 30 * min && now <= sr + 45 * min)
+    return "atmo-sunrise";
+
+  if (now > sr + 45 * min && now < (sr + ss) / 2)
+    return "atmo-morning";
+
+  if (now >= (sr + ss) / 2 && now < ss - 45 * min)
+    return "atmo-afternoon";
+
+  if (now >= ss - 45 * min && now <= ss + 30 * min)
+    return "atmo-sunset";
+
+  if (now > ss + 30 * min && now <= ss + 90 * min)
+    return "atmo-evening";
+
   return "atmo-night";
 }
 
 function formatRemaining(targetIso) {
   const diffMs = new Date(targetIso).getTime() - Date.now();
+
   if (diffMs <= 0) return "0h 00m";
+
   const h = Math.floor(diffMs / 3600000);
   const m = Math.floor((diffMs % 3600000) / 60000);
+
   return `${h}h ${String(m).padStart(2, "0")}m`;
 }
 
@@ -89,7 +117,10 @@ export default function App() {
   const [dashboard, setDashboard] = useState(null);
   const [modelsData, setModelsData] = useState(null);
   const [selectedCompareCities, setSelectedCompareCities] = useState([]);
-  const [compareData, setCompareData] = useState({ resume: [], evolution: [] });
+  const [compareData, setCompareData] = useState({
+    resume: [],
+    evolution: [],
+  });
   const [onglet, setOnglet] = useState("temperatures");
   const [periode, setPeriode] = useState("1a");
 
@@ -109,27 +140,32 @@ export default function App() {
     }).format(new Date());
   }, []);
 
-  // 1. Charger les villes, la config cities.json et les résultats ML au démarrage
+  // 1. Charger les villes, la configuration et les résultats ML
   useEffect(() => {
     Promise.all([
       fetch(`${API_URL}/villes`).then((r) => {
         if (!r.ok) throw new Error("Impossible de charger les villes.");
         return r.json();
       }),
-      fetch(`${API_URL}/notebook-results`).then((r) => (r.ok ? r.json() : null)),
+      fetch(`${API_URL}/notebook-results`).then((r) =>
+        r.ok ? r.json() : null
+      ),
       fetch("/cities.json").then((r) => (r.ok ? r.json() : [])),
     ])
       .then(([villesRes, modelsRes, cfgList]) => {
         const cfgMap = {};
+
         (cfgList || []).forEach((item) => {
           cfgMap[item.dataset_id] = item;
         });
+
         setCitiesConfig(cfgMap);
 
-        // Récupérer la météo temps réel Open-Meteo pour chaque ville
+        // Récupérer la météo temps réel Open-Meteo
         const fetchLiveAll = () => {
           setLiveLoading(true);
           setLiveError(null);
+
           Promise.all(
             (cfgList || []).map((c) =>
               fetch(
@@ -141,33 +177,46 @@ export default function App() {
                 })
                 .then((w) => ({
                   id: c.dataset_id,
-                  temp: Math.round(w.current.temperature_2m * 10) / 10,
+                  temp:
+                    Math.round(w.current.temperature_2m * 10) / 10,
                   humidity: w.current.relative_humidity_2m,
                   wind: Math.round(w.current.wind_speed_10m),
                   condition: decodeWmoCode(w.current.weather_code),
-                  tempMax: Math.round(w.daily.temperature_2m_max[0] * 10) / 10,
-                  tempMin: Math.round(w.daily.temperature_2m_min[0] * 10) / 10,
-                  date: new Date(w.current.time + "Z").toLocaleDateString("fr-FR", {
-                    timeZone: "GMT",
-                  }),
-                  time: new Date(w.current.time + "Z").toLocaleTimeString("fr-FR", {
-                    timeZone: "GMT",
-                    hour: "2-digit",
-                    minute: "2-digit",
-                  }),
+                  tempMax:
+                    Math.round(w.daily.temperature_2m_max[0] * 10) / 10,
+                  tempMin:
+                    Math.round(w.daily.temperature_2m_min[0] * 10) / 10,
+                  date: new Date(w.current.time + "Z").toLocaleDateString(
+                    "fr-FR",
+                    { timeZone: "GMT" }
+                  ),
+                  time: new Date(w.current.time + "Z").toLocaleTimeString(
+                    "fr-FR",
+                    {
+                      timeZone: "GMT",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    }
+                  ),
                 }))
             )
           )
             .then((items) => {
               const map = {};
+
               items.forEach((it) => {
                 map[it.id] = it;
               });
+
               setLiveWeather(map);
-              localStorage.setItem("live_weather_cache", JSON.stringify(map));
+              localStorage.setItem(
+                "live_weather_cache",
+                JSON.stringify(map)
+              );
             })
             .catch(() => {
               setLiveError("API Open-Meteo temporairement indisponible.");
+
               const cached = localStorage.getItem("live_weather_cache");
               if (cached) setLiveWeather(JSON.parse(cached));
             })
@@ -175,12 +224,17 @@ export default function App() {
         };
 
         fetchLiveAll();
+
         const list = villesRes.cities || [];
         setCitiesInfo(list);
+
         if (list.length > 0) {
           setVille(list[0].ville);
-          setSelectedCompareCities(list.slice(0, 3).map((c) => c.ville));
+          setSelectedCompareCities(
+            list.slice(0, 3).map((c) => c.ville)
+          );
         }
+
         setModelsData(modelsRes);
       })
       .catch((err) => setErreur(err.message))
@@ -190,6 +244,7 @@ export default function App() {
   // 2. Charger le dashboard de la ville sélectionnée
   useEffect(() => {
     if (!ville) return;
+
     setChargementData(true);
     setErreur(null);
 
@@ -197,8 +252,11 @@ export default function App() {
       .then(async (res) => {
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
-          throw new Error(body.detail || "Erreur lors du chargement du dashboard.");
+          throw new Error(
+            body.detail || "Erreur lors du chargement du dashboard."
+          );
         }
+
         return res.json();
       })
       .then((data) => setDashboard(data))
@@ -212,19 +270,27 @@ export default function App() {
       setCompareData({ resume: [], evolution: [] });
       return;
     }
+
     const params = selectedCompareCities
       .map((v) => `villes=${encodeURIComponent(v)}`)
       .join("&");
+
     fetch(`${API_URL}/compare?${params}`)
-      .then((r) => (r.ok ? r.json() : { resume: [], evolution: [] }))
+      .then((r) =>
+        r.ok ? r.json() : { resume: [], evolution: [] }
+      )
       .then((data) => setCompareData(data))
       .catch(() => {});
   }, [selectedCompareCities]);
 
   const suggestions = useMemo(() => {
     const q = recherche.trim().toLowerCase();
+
     if (!q) return citiesInfo;
-    return citiesInfo.filter((c) => c.ville.toLowerCase().includes(q));
+
+    return citiesInfo.filter((c) =>
+      c.ville.toLowerCase().includes(q)
+    );
   }, [recherche, citiesInfo]);
 
   const selectCity = (cityName) => {
@@ -235,14 +301,22 @@ export default function App() {
 
   const handlePredict = () => {
     if (!ville || !predictDate) return;
+
     setPredictLoading(true);
     setPredictError(null);
-    fetch(`${API_URL}/predict?ville=${encodeURIComponent(ville)}&date=${predictDate}`)
+
+    fetch(
+      `${API_URL}/predict?ville=${encodeURIComponent(ville)}&date=${predictDate}`
+    )
       .then(async (res) => {
         if (!res.ok) {
           const body = await res.json().catch(() => ({}));
-          throw new Error(body.detail || "Erreur lors de la prédiction.");
+
+          throw new Error(
+            body.detail || "Erreur lors de la prédiction."
+          );
         }
+
         return res.json();
       })
       .then((data) => setPredictionResult(data))
@@ -253,9 +327,12 @@ export default function App() {
       .finally(() => setPredictLoading(false));
   };
 
+  // 4. Prévisions horaires et journalières Open-Meteo
   useEffect(() => {
     if (ville) handlePredict();
+
     const cfg = citiesConfig[ville];
+
     if (cfg) {
       fetch(
         `https://api.open-meteo.com/v1/forecast?latitude=${cfg.lat}&longitude=${cfg.lon}&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code,sunrise,sunset&timezone=GMT&forecast_days=7`
@@ -263,28 +340,56 @@ export default function App() {
         .then((r) => (r.ok ? r.json() : null))
         .then((data) => {
           if (!data) return;
+
           const nowHour = new Date().toISOString().slice(0, 13);
-          let startIdx = data.hourly.time.findIndex((t) => t.slice(0, 13) >= nowHour);
+
+          let startIdx = data.hourly.time.findIndex(
+            (t) => t.slice(0, 13) >= nowHour
+          );
+
           if (startIdx < 0) startIdx = 0;
-          const hourly24 = data.hourly.time.slice(startIdx, startIdx + 24).map((t, idx) => ({
-            hour: t.slice(11, 16),
-            isCurrent: idx === 0,
-            temp: Math.round(data.hourly.temperature_2m[startIdx + idx] * 10) / 10,
-            precip: data.hourly.precipitation_probability[startIdx + idx] ?? 0,
-            wind: Math.round(data.hourly.wind_speed_10m[startIdx + idx]),
-            icon: decodeWmoCode(data.hourly.weather_code[startIdx + idx]).split(" ")[0],
-          }));
+
+          const hourly24 = data.hourly.time
+            .slice(startIdx, startIdx + 24)
+            .map((t, idx) => ({
+              hour: t.slice(11, 16),
+              isCurrent: idx === 0,
+              temp:
+                Math.round(
+                  data.hourly.temperature_2m[startIdx + idx] * 10
+                ) / 10,
+              precip:
+                data.hourly.precipitation_probability[startIdx + idx] ?? 0,
+              wind: Math.round(
+                data.hourly.wind_speed_10m[startIdx + idx]
+              ),
+              icon: decodeWmoCode(
+                data.hourly.weather_code[startIdx + idx]
+              ).split(" ")[0],
+            }));
+
           const daily7 = data.daily.time.map((d, i) => ({
-            day: new Date(d).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" }),
-            max: Math.round(data.daily.temperature_2m_max[i] * 10) / 10,
-            min: Math.round(data.daily.temperature_2m_min[i] * 10) / 10,
-            precip: data.daily.precipitation_probability_max[i] ?? 0,
-            icon: decodeWmoCode(data.daily.weather_code[i]).split(" ")[0],
+            day: new Date(d).toLocaleDateString("fr-FR", {
+              weekday: "short",
+              day: "numeric",
+              month: "short",
+            }),
+            max:
+              Math.round(data.daily.temperature_2m_max[i] * 10) / 10,
+            min:
+              Math.round(data.daily.temperature_2m_min[i] * 10) / 10,
+            precip:
+              data.daily.precipitation_probability_max[i] ?? 0,
+            icon: decodeWmoCode(
+              data.daily.weather_code[i]
+            ).split(" ")[0],
           }));
+
           setCityForecast({
             sunrise: data.daily.sunrise[0],
             sunset: data.daily.sunset[0],
-            nextSunrise: data.daily.sunrise[1] || data.daily.sunrise[0],
+            nextSunrise:
+              data.daily.sunrise[1] || data.daily.sunrise[0],
             hourly24,
             daily7,
           });
@@ -309,7 +414,11 @@ export default function App() {
     );
   }
 
-  const atmoClass = getAtmosphereClass(cityForecast?.sunrise, cityForecast?.sunset);
+  const atmoClass = getAtmosphereClass(
+    cityForecast?.sunrise,
+    cityForecast?.sunset
+  );
+
   const currentLive = liveWeather[ville];
 
   return (
@@ -330,19 +439,30 @@ export default function App() {
             placeholder="🔍 Rechercher une ville..."
             value={recherche}
             onFocus={() => setShowSuggestions(true)}
-            onBlur={() => setTimeout(() => setShowSuggestions(false), 180)}
+            onBlur={() =>
+              setTimeout(() => setShowSuggestions(false), 180)
+            }
             onChange={(e) => {
               setRecherche(e.target.value);
               setShowSuggestions(true);
             }}
           />
+
           {showSuggestions && suggestions.length > 0 && (
             <ul className="suggestions-list">
               {suggestions.map((c) => (
-                <li key={c.ville} onMouseDown={() => selectCity(c.ville)}>
-                  <span>{citiesConfig[c.ville]?.name || c.ville}</span>
+                <li
+                  key={c.ville}
+                  onMouseDown={() => selectCity(c.ville)}
+                >
+                  <span>
+                    {citiesConfig[c.ville]?.name || c.ville}
+                  </span>
+
                   <span className="suggestion-temp">
-                    {liveWeather[c.ville] ? `${liveWeather[c.ville].temp} °C` : "..."}
+                    {liveWeather[c.ville]
+                      ? `${liveWeather[c.ville].temp} °C`
+                      : "..."}
                   </span>
                 </li>
               ))}
@@ -353,11 +473,14 @@ export default function App() {
         <div className="cities-vertical">
           {citiesInfo.map((c) => {
             const live = liveWeather[c.ville];
+
             return (
               <button
                 key={c.ville}
                 type="button"
-                className={`city-card ${ville === c.ville ? "active" : ""}`}
+                className={`city-card ${
+                  ville === c.ville ? "active" : ""
+                }`}
                 onClick={() => selectCity(c.ville)}
               >
                 <div
@@ -370,13 +493,23 @@ export default function App() {
                     })`,
                   }}
                 />
+
                 <div className="city-card-overlay">
                   <div className="city-card-top">
-                    <span className="city-name">{citiesConfig[c.ville]?.name || c.ville}</span>
-                    <span className="city-temp">{live ? `${live.temp} °C` : "..."}</span>
+                    <span className="city-name">
+                      {citiesConfig[c.ville]?.name || c.ville}
+                    </span>
+
+                    <span className="city-temp">
+                      {live ? `${live.temp} °C` : "..."}
+                    </span>
                   </div>
+
                   <div className="city-card-bottom">
-                    <span>{live ? live.condition : "Chargement..."}</span>
+                    <span>
+                      {live ? live.condition : "Chargement..."}
+                    </span>
+
                     <span>{live ? live.time : ""}</span>
                   </div>
                 </div>
@@ -392,7 +525,9 @@ export default function App() {
         {liveError && <div className="alert-error">{liveError}</div>}
 
         {chargementData ? (
-          <div className="status-inline">Chargement des données pour {ville}...</div>
+          <div className="status-inline">
+            Chargement des données pour {ville}...
+          </div>
         ) : (
           dashboard && (
             <>
@@ -410,18 +545,25 @@ export default function App() {
                 <div className="hero-top">
                   <div>
                     <h2 className="hero-city-title">
-                      {citiesConfig[dashboard.ville]?.name || dashboard.ville}
+                      {citiesConfig[dashboard.ville]?.name ||
+                        dashboard.ville}
                     </h2>
+
                     <p className="hero-subtitle">
-                      {currentDateMorocco} (Africa/Casablanca) • Source : Open-Meteo.com
+                      {currentDateMorocco} (Africa/Casablanca) • Source :
+                      Open-Meteo.com
                     </p>
                   </div>
+
                   <div>
                     <div className="hero-giant-temp">
                       {currentLive ? `${currentLive.temp}°C` : "..."}
                     </div>
+
                     <div className="hero-condition">
-                      {currentLive ? currentLive.condition : "Météo temps réel"}
+                      {currentLive
+                        ? currentLive.condition
+                        : "Météo temps réel"}
                     </div>
                   </div>
                 </div>
@@ -430,15 +572,21 @@ export default function App() {
                   <div className="hero-stat-pill">
                     <span>Min / Max aujourd&apos;hui</span>
                     <strong>
-                      {currentLive ? `${currentLive.tempMin}° / ${currentLive.tempMax}°C` : "--"}
+                      {currentLive
+                        ? `${currentLive.tempMin}° / ${currentLive.tempMax}°C`
+                        : "--"}
                     </strong>
                   </div>
+
                   <div className="hero-stat-pill">
                     <span>Humidité & Vent</span>
                     <strong>
-                      {currentLive ? `${currentLive.humidity}% • ${currentLive.wind} km/h` : "--"}
+                      {currentLive
+                        ? `${currentLive.humidity}% • ${currentLive.wind} km/h`
+                        : "--"}
                     </strong>
                   </div>
+
                   <div className="hero-stat-pill">
                     <span>Lever / Coucher</span>
                     <strong>
@@ -447,15 +595,21 @@ export default function App() {
                         : "--"}
                     </strong>
                   </div>
+
                   <div className="hero-stat-pill">
                     <span>Statut solaire</span>
                     <strong>
                       {cityForecast
-                        ? Date.now() >= new Date(cityForecast.sunrise).getTime() &&
-                          Date.now() <= new Date(cityForecast.sunset).getTime()
-                          ? `☀️ Coucher dans ${formatRemaining(cityForecast.sunset)}`
+                        ? Date.now() >=
+                            new Date(cityForecast.sunrise).getTime() &&
+                          Date.now() <=
+                            new Date(cityForecast.sunset).getTime()
+                          ? `☀️ Coucher dans ${formatRemaining(
+                              cityForecast.sunset
+                            )}`
                           : `🌙 Lever dans ${formatRemaining(
-                              new Date(cityForecast.sunrise).getTime() > Date.now()
+                              new Date(cityForecast.sunrise).getTime() >
+                                Date.now()
                                 ? cityForecast.sunrise
                                 : cityForecast.nextSunrise
                             )}`
@@ -465,41 +619,78 @@ export default function App() {
                 </div>
               </section>
 
-              {/* Grille Golden Ratio (1.618 : 1) : Prévisions 24h & 7 jours */}
+              {/* Prévisions 24h et 7 jours */}
               {cityForecast && (
                 <section className="golden-grid">
                   <div className="glass-panel">
-                    <h3>🕒 Prévisions horaires (24h – Open-Meteo)</h3>
+                    <h3>
+                      🕒 Prévisions horaires (24h – Open-Meteo)
+                    </h3>
+
                     <div className="hourly-strip">
                       {cityForecast.hourly24.map((h) => (
-                        <div key={h.hour} className={`hour-card ${h.isCurrent ? "current-hour" : ""}`}>
+                        <div
+                          key={h.hour}
+                          className={`hour-card ${
+                            h.isCurrent ? "current-hour" : ""
+                          }`}
+                        >
                           <strong>{h.hour}</strong>
-                          <span style={{ fontSize: "1.25rem" }}>{h.icon}</span>
+                          <span style={{ fontSize: "1.25rem" }}>
+                            {h.icon}
+                          </span>
                           <strong>{h.temp} °C</strong>
-                          <span style={{ color: "#38bdf8" }}>💧 {h.precip}%</span>
+                          <span style={{ color: "#38bdf8" }}>
+                            💧 {h.precip}%
+                          </span>
                         </div>
                       ))}
                     </div>
+
                     <ResponsiveContainer width="100%" height={210}>
                       <LineChart data={cityForecast.hourly24}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          stroke="rgba(255,255,255,0.08)"
+                        />
                         <XAxis dataKey="hour" stroke="#94a3b8" />
                         <YAxis unit=" °C" stroke="#94a3b8" />
                         <Tooltip />
-                        <Line type="monotone" dataKey="temp" name="Température (°C)" stroke="#38bdf8" strokeWidth={2.5} dot={{ r: 2 }} />
+                        <Line
+                          type="monotone"
+                          dataKey="temp"
+                          name="Température (°C)"
+                          stroke="#38bdf8"
+                          strokeWidth={2.5}
+                          dot={{ r: 2 }}
+                        />
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
 
                   <div className="glass-panel">
                     <h3>📅 Prévisions sur 7 jours</h3>
+
                     <div className="daily-list">
                       {cityForecast.daily7.map((d) => (
                         <div key={d.day} className="day-row">
-                          <span style={{ minWidth: "90px" }}>{d.day}</span>
-                          <span style={{ fontSize: "1.2rem" }}>{d.icon}</span>
-                          <span style={{ color: "#38bdf8", fontSize: "0.82rem" }}>💧 {d.precip}%</span>
-                          <strong>↑ {d.max}° / ↓ {d.min}°</strong>
+                          <span style={{ minWidth: "90px" }}>
+                            {d.day}
+                          </span>
+                          <span style={{ fontSize: "1.2rem" }}>
+                            {d.icon}
+                          </span>
+                          <span
+                            style={{
+                              color: "#38bdf8",
+                              fontSize: "0.82rem",
+                            }}
+                          >
+                            💧 {d.precip}%
+                          </span>
+                          <strong>
+                            ↑ {d.max}° / ↓ {d.min}°
+                          </strong>
                         </div>
                       ))}
                     </div>
@@ -507,10 +698,19 @@ export default function App() {
                 </section>
               )}
 
-              {/* Section dédiée : Prévision de Température ML */}
+              {/* Prévision de Température ML */}
               <section className="ml-hero-panel">
                 <h3>🔮 Prévision de Température</h3>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem", alignItems: "center", marginBottom: "1rem" }}>
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "1rem",
+                    alignItems: "center",
+                    marginBottom: "1rem",
+                  }}
+                >
                   <input
                     type="date"
                     value={predictDate}
@@ -523,50 +723,90 @@ export default function App() {
                       color: "#fff",
                     }}
                   />
+
                   <button
                     type="button"
                     className="tab active"
                     onClick={handlePredict}
                     disabled={predictLoading}
                   >
-                    {predictLoading ? "Calcul en cours..." : "Prédire la température"}
+                    {predictLoading
+                      ? "Calcul en cours..."
+                      : "Prédire la température"}
                   </button>
                 </div>
 
-                {predictError && <div className="alert-error">{predictError}</div>}
+                {predictError && (
+                  <div className="alert-error">{predictError}</div>
+                )}
 
                 {predictionResult && (
                   <>
-                    <div className="metrics-grid" style={{ marginBottom: "1.25rem" }}>
+                    <div
+                      className="metrics-grid"
+                      style={{ marginBottom: "1.25rem" }}
+                    >
                       <div className="metric-card">
-                        <span className="metric-label">Température prédite ({predictionResult.date})</span>
-                        <strong className="metric-value" style={{ color: "#fbbf24", fontSize: "1.9rem" }}>
+                        <span className="metric-label">
+                          Température prédite ({predictionResult.date})
+                        </span>
+
+                        <strong
+                          className="metric-value"
+                          style={{
+                            color: "#fbbf24",
+                            fontSize: "1.9rem",
+                          }}
+                        >
                           {predictionResult.predicted_temp} °C
                         </strong>
                       </div>
+
                       <div className="metric-card">
-                        <span className="metric-label">Modèle ML sélectionné</span>
-                        <strong className="metric-value" style={{ fontSize: "1.15rem" }}>
+                        <span className="metric-label">
+                          Modèle ML sélectionné
+                        </span>
+
+                        <strong
+                          className="metric-value"
+                          style={{ fontSize: "1.15rem" }}
+                        >
                           {predictionResult.model_name}
                         </strong>
                       </div>
+
                       <div className="metric-card">
                         <span className="metric-label">Erreur MAE</span>
-                        <strong className="metric-value">{predictionResult.mae} °C</strong>
+                        <strong className="metric-value">
+                          {predictionResult.mae} °C
+                        </strong>
                       </div>
+
                       <div className="metric-card">
                         <span className="metric-label">Erreur RMSE</span>
-                        <strong className="metric-value">{predictionResult.rmse} °C</strong>
+                        <strong className="metric-value">
+                          {predictionResult.rmse} °C
+                        </strong>
                       </div>
                     </div>
 
                     <ResponsiveContainer width="100%" height={280}>
-                      <LineChart data={predictionResult.forecast_series}>
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                        <XAxis dataKey="date" minTickGap={20} stroke="#94a3b8" />
+                      <LineChart
+                        data={predictionResult.forecast_series}
+                      >
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          stroke="rgba(255,255,255,0.1)"
+                        />
+                        <XAxis
+                          dataKey="date"
+                          minTickGap={20}
+                          stroke="#94a3b8"
+                        />
                         <YAxis unit=" °C" stroke="#94a3b8" />
                         <Tooltip />
                         <Legend />
+
                         <Line
                           type="monotone"
                           dataKey="actual"
@@ -575,6 +815,7 @@ export default function App() {
                           dot={false}
                           strokeWidth={2}
                         />
+
                         <Line
                           type="monotone"
                           dataKey="predicted"
@@ -600,16 +841,25 @@ export default function App() {
                     {dashboard.prevision.temp_max.toFixed(1)} °C
                   </strong>
                 </div>
+
                 <div className="metric-card">
-                  <span className="metric-label">Température max moyenne</span>
+                  <span className="metric-label">
+                    Température max moyenne
+                  </span>
                   <strong className="metric-value">
                     {dashboard.temp_max_moyenne.toFixed(1)} °C
                   </strong>
                 </div>
+
                 <div className="metric-card">
-                  <span className="metric-label">Pluie totale enregistrée</span>
-                  <strong className="metric-value">{dashboard.pluie_totale} mm</strong>
+                  <span className="metric-label">
+                    Pluie totale enregistrée
+                  </span>
+                  <strong className="metric-value">
+                    {dashboard.pluie_totale} mm
+                  </strong>
                 </div>
+
                 <div className="metric-card">
                   <span className="metric-label">Erreur moyenne (MAE)</span>
                   <strong className="metric-value">
@@ -622,11 +872,14 @@ export default function App() {
               <div className="tabs">
                 <button
                   type="button"
-                  className={onglet === "temperatures" ? "tab active" : "tab"}
+                  className={
+                    onglet === "temperatures" ? "tab active" : "tab"
+                  }
                   onClick={() => setOnglet("temperatures")}
                 >
                   🌡️ Températures
                 </button>
+
                 <button
                   type="button"
                   className={onglet === "pluie" ? "tab active" : "tab"}
@@ -634,13 +887,17 @@ export default function App() {
                 >
                   🌧️ Pluie
                 </button>
+
                 <button
                   type="button"
-                  className={onglet === "comparaison" ? "tab active" : "tab"}
+                  className={
+                    onglet === "comparaison" ? "tab active" : "tab"
+                  }
                   onClick={() => setOnglet("comparaison")}
                 >
                   🏙️ Comparaison des villes
                 </button>
+
                 <button
                   type="button"
                   className={onglet === "ml" ? "tab active" : "tab"}
@@ -654,9 +911,24 @@ export default function App() {
               <section className="chart-card">
                 {onglet === "temperatures" && (
                   <>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginBottom: "14px" }}>
-                      <h3 style={{ margin: 0 }}>Évolution des températures quotidiennes (°C)</h3>
-                      <div className="compare-pills" style={{ marginBottom: 0 }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        flexWrap: "wrap",
+                        gap: "10px",
+                        marginBottom: "14px",
+                      }}
+                    >
+                      <h3 style={{ margin: 0 }}>
+                        Évolution des températures quotidiennes (°C)
+                      </h3>
+
+                      <div
+                        className="compare-pills"
+                        style={{ marginBottom: 0 }}
+                      >
                         {[
                           { id: "30j", label: "30 jours" },
                           { id: "3m", label: "3 mois" },
@@ -666,7 +938,9 @@ export default function App() {
                           <button
                             key={p.id}
                             type="button"
-                            className={`pill ${periode === p.id ? "selected" : ""}`}
+                            className={`pill ${
+                              periode === p.id ? "selected" : ""
+                            }`}
                             onClick={() => setPeriode(p.id)}
                           >
                             {p.label}
@@ -674,23 +948,32 @@ export default function App() {
                         ))}
                       </div>
                     </div>
+
                     <ResponsiveContainer width="100%" height={400}>
                       <LineChart
                         data={
                           periode === "30j"
                             ? dashboard.temperatures.slice(-30)
                             : periode === "3m"
-                            ? dashboard.temperatures.slice(-90)
-                            : periode === "1a"
-                            ? dashboard.temperatures.slice(-365)
-                            : dashboard.temperatures
+                              ? dashboard.temperatures.slice(-90)
+                              : periode === "1a"
+                                ? dashboard.temperatures.slice(-365)
+                                : dashboard.temperatures
                         }
                       >
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                        <XAxis dataKey="date" minTickGap={40} stroke="#94a3b8" />
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          stroke="rgba(255,255,255,0.1)"
+                        />
+                        <XAxis
+                          dataKey="date"
+                          minTickGap={40}
+                          stroke="#94a3b8"
+                        />
                         <YAxis unit=" °C" stroke="#94a3b8" />
                         <Tooltip />
                         <Legend />
+
                         <Line
                           type="monotone"
                           dataKey="temp_max"
@@ -699,6 +982,7 @@ export default function App() {
                           dot={false}
                           strokeWidth={2}
                         />
+
                         <Line
                           type="monotone"
                           dataKey="temp_min"
@@ -714,9 +998,24 @@ export default function App() {
 
                 {onglet === "pluie" && (
                   <>
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "10px", marginBottom: "14px" }}>
-                      <h3 style={{ margin: 0 }}>Évolution des précipitations par mois (mm)</h3>
-                      <div className="compare-pills" style={{ marginBottom: 0 }}>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        flexWrap: "wrap",
+                        gap: "10px",
+                        marginBottom: "14px",
+                      }}
+                    >
+                      <h3 style={{ margin: 0 }}>
+                        Évolution des précipitations par mois (mm)
+                      </h3>
+
+                      <div
+                        className="compare-pills"
+                        style={{ marginBottom: 0 }}
+                      >
                         {[
                           { id: "1a", label: "1 an" },
                           { id: "tout", label: "Tout" },
@@ -724,7 +1023,9 @@ export default function App() {
                           <button
                             key={p.id}
                             type="button"
-                            className={`pill ${periode === p.id ? "selected" : ""}`}
+                            className={`pill ${
+                              periode === p.id ? "selected" : ""
+                            }`}
                             onClick={() => setPeriode(p.id)}
                           >
                             {p.label}
@@ -732,6 +1033,7 @@ export default function App() {
                         ))}
                       </div>
                     </div>
+
                     <ResponsiveContainer width="100%" height={400}>
                       <BarChart
                         data={
@@ -740,10 +1042,18 @@ export default function App() {
                             : dashboard.pluie_par_mois
                         }
                       >
-                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                        <XAxis dataKey="mois" minTickGap={25} stroke="#94a3b8" />
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          stroke="rgba(255,255,255,0.1)"
+                        />
+                        <XAxis
+                          dataKey="mois"
+                          minTickGap={25}
+                          stroke="#94a3b8"
+                        />
                         <YAxis unit=" mm" stroke="#94a3b8" />
                         <Tooltip />
+
                         <Bar
                           dataKey="pluie_mm"
                           name="Pluie (mm)"
@@ -758,13 +1068,16 @@ export default function App() {
                 {onglet === "comparaison" && (
                   <div className="compare-container">
                     <h3>Comparaison multi-villes</h3>
+
                     <div className="compare-pills">
                       {citiesInfo.map((c) => (
                         <button
                           key={c.ville}
                           type="button"
                           className={`pill ${
-                            selectedCompareCities.includes(c.ville) ? "selected" : ""
+                            selectedCompareCities.includes(c.ville)
+                              ? "selected"
+                              : ""
                           }`}
                           onClick={() => toggleCompareCity(c.ville)}
                         >
@@ -786,6 +1099,7 @@ export default function App() {
                                 <th>Pluie totale</th>
                               </tr>
                             </thead>
+
                             <tbody>
                               {compareData.resume.map((r) => (
                                 <tr key={r.ville}>
@@ -801,21 +1115,35 @@ export default function App() {
                         </div>
 
                         <h4 style={{ marginTop: "1.5rem" }}>
-                          Évolution climatique mensuelle (Température max moyenne)
+                          Évolution climatique mensuelle (Température max
+                          moyenne)
                         </h4>
+
                         <ResponsiveContainer width="100%" height={360}>
                           <LineChart data={compareData.evolution}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
-                            <XAxis dataKey="mois" minTickGap={25} stroke="#94a3b8" />
+                            <CartesianGrid
+                              strokeDasharray="3 3"
+                              stroke="rgba(255,255,255,0.1)"
+                            />
+                            <XAxis
+                              dataKey="mois"
+                              minTickGap={25}
+                              stroke="#94a3b8"
+                            />
                             <YAxis unit=" °C" stroke="#94a3b8" />
                             <Tooltip />
                             <Legend />
+
                             {selectedCompareCities.map((v, idx) => (
                               <Line
                                 key={v}
                                 type="monotone"
                                 dataKey={v}
-                                stroke={COMPARE_COLORS[idx % COMPARE_COLORS.length]}
+                                stroke={
+                                  COMPARE_COLORS[
+                                    idx % COMPARE_COLORS.length
+                                  ]
+                                }
                                 dot={false}
                                 strokeWidth={2}
                               />
@@ -830,23 +1158,45 @@ export default function App() {
                 {onglet === "ml" && modelsData && (
                   <div className="ml-container">
                     <h3>Machine Learning Performance</h3>
-                    <div className="metrics-grid" style={{ marginBottom: "1.5rem" }}>
+
+                    <div
+                      className="metrics-grid"
+                      style={{ marginBottom: "1.5rem" }}
+                    >
                       <div className="metric-card">
-                        <span className="metric-label">Meilleur Modèle</span>
-                        <strong className="metric-value">{modelsData.metrics.best_model}</strong>
-                      </div>
-                      <div className="metric-card">
-                        <span className="metric-label">Validation MAE</span>
-                        <strong className="metric-value">{modelsData.metrics.mae} °C</strong>
-                      </div>
-                      <div className="metric-card">
-                        <span className="metric-label">Validation RMSE</span>
-                        <strong className="metric-value">{modelsData.metrics.rmse} °C</strong>
-                      </div>
-                      <div className="metric-card">
-                        <span className="metric-label">R² Score / MAPE</span>
+                        <span className="metric-label">
+                          Meilleur Modèle
+                        </span>
                         <strong className="metric-value">
-                          {modelsData.metrics.r2} ({modelsData.metrics.mape}%)
+                          {modelsData.metrics.best_model}
+                        </strong>
+                      </div>
+
+                      <div className="metric-card">
+                        <span className="metric-label">
+                          Validation MAE
+                        </span>
+                        <strong className="metric-value">
+                          {modelsData.metrics.mae} °C
+                        </strong>
+                      </div>
+
+                      <div className="metric-card">
+                        <span className="metric-label">
+                          Validation RMSE
+                        </span>
+                        <strong className="metric-value">
+                          {modelsData.metrics.rmse} °C
+                        </strong>
+                      </div>
+
+                      <div className="metric-card">
+                        <span className="metric-label">
+                          R² Score / MAPE
+                        </span>
+                        <strong className="metric-value">
+                          {modelsData.metrics.r2} (
+                          {modelsData.metrics.mape}%)
                         </strong>
                       </div>
                     </div>
@@ -865,21 +1215,28 @@ export default function App() {
                             <th>Temps (s)</th>
                           </tr>
                         </thead>
+
                         <tbody>
                           {modelsData.comparison.map((m) => (
                             <tr
                               key={m.model}
                               className={
-                                m.model === modelsData.metrics.best_model ? "best-row" : ""
+                                m.model === modelsData.metrics.best_model
+                                  ? "best-row"
+                                  : ""
                               }
                             >
                               <td>#{m.rank}</td>
+
                               <td>
                                 {m.model}{" "}
                                 {m.model === modelsData.metrics.best_model && (
-                                  <span className="best-badge">★ Meilleur Modèle</span>
+                                  <span className="best-badge">
+                                    ★ Meilleur Modèle
+                                  </span>
                                 )}
                               </td>
+
                               <td>{m.train_mae}</td>
                               <td>{m.mae}</td>
                               <td>{m.rmse}</td>
@@ -892,12 +1249,15 @@ export default function App() {
                       </table>
                     </div>
 
-                    <h3 style={{ marginTop: "2.25rem" }}>Jupyter Notebook Results</h3>
+                    <h3 style={{ marginTop: "2.25rem" }}>
+                      Jupyter Notebook Results
+                    </h3>
+
                     <div className="plots-grid">
                       {modelsData.plots.map((plotName) => (
                         <div key={plotName} className="plot-card">
                           <img
-                            src={`http://localhost:8000/artifacts/plots/${plotName}`}
+                            src={`${API_BASE_URL}/artifacts/plots/${plotName}`}
                             alt={plotName}
                             loading="lazy"
                           />
